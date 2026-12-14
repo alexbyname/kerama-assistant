@@ -46,7 +46,8 @@ for i, product in enumerate(catalog):
         "article": str(product.get("article") or ""),
         "title": str(product.get("title") or ""),
         "url": str(product.get("url") or ""),
-        "image_url": str(product.get("image_url") or "")
+        "image_url": str(product.get("image_url") or ""),
+        "category": str(product.get("specifications", {}).get("Категория") or "")
     })
 
 # Загружаем весь каталог в базу за один раз

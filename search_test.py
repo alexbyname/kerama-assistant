@@ -13,10 +13,11 @@ collection = client.get_or_create_collection(
     embedding_function=ru_ef
 )
 
-query = "чёрная раковина"
+query = "накладная"
 results = collection.query(
     query_texts=[query],
-    n_results=3
+    n_results=3,
+    where={"category": "Раковины"}
 )
 
 found_ids = results["ids"][0]

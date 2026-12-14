@@ -40,6 +40,27 @@ dp = Dispatcher()
 async def cmd_start(message: types.Message):
     await message.answer("Привет! Я консультант Kerama Marazzi. Напишите, какую сантехнику вы ищете?")
 
+ALLOWED_CATEGORIES = ["Раковины", "Унитазы", "Биде", "Комплектующие"]
+
+def detect_category(user_text: str) -> str | None:
+    response = llm_client.chat.completions.create(
+        model="openrouter/free",
+        messages=[
+            {
+                "role": "system",
+                "content": (
+                    "Ты классификатор запросов. Определи категорию товара из списка: "
+                    "Раковины, Унитазы, Биде, Комплектующие. "
+                    "Ответь СТРОГО одним словом из этого списка. "
+                    "Если категория не ясна или их несколько — ответь ALL."
+                )
+            },
+            {"role": "user", "content": user_text}
+        ]
+    )
+    category = response.choices[0].message.content.strip()
+    return category if category in ALLOWED_CATEGORIES else None
+
 # Реакция на любое обычное текстовое сообщение
 @dp.message()
 async def handle_text(message: types.Message):
@@ -47,16 +68,18 @@ async def handle_text(message: types.Message):
         user_text = message.text
         
         await bot.send_chat_action(chat_id=message.chat.id, action="typing")
-        
+
+               
         try:
+            category = detect_category(user_text)
+            where_filter = {"category": category} if category else None
+            print(f"Запрос: '{user_text}' | Фильтр категории: {where_filter}")
+            
             results = collection.query(
-                query_texts=[user_text],
-                n_results=3
-            )
-            results = collection.query(
-                query_texts=[user_text],
-                n_results=3
-            )
+                    query_texts=[user_text],
+                    n_results=3,
+                    where=where_filter
+                )
 
             found_docs = results["documents"][0]
 
@@ -83,8 +106,15 @@ async def handle_text(message: types.Message):
                 ]
             )
 
-            first_meta = results["metadatas"][0][0]
-            image_url = first_meta.get("image_url")
+            answer_text = response.choices[0].message.content
+
+            selected_meta = results["metadatas"][0][0]
+            for meta in results["metadatas"][0]:
+                if meta.get("article") and meta["article"] in answer_text:
+                    selected_meta = meta
+                    break
+
+            image_url = selected_meta.get("image_url")
 
             if image_url:
                 await message.answer_photo(photo=image_url)
