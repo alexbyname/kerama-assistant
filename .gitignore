@@ -7,3 +7,8 @@ practice_lists.py
 erp_mock.db
 calc_history.json
 progress.txt
+progress.*
+sitemap.xml
+lesson_*.py
+*_test.py
+test_*.py
