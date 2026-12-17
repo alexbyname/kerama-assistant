@@ -106,7 +106,7 @@ async def handle_text(message: types.Message):
                 ]
             )
 
-            answer_text = response.choices[0].message.content
+            answer_text = response.choices[0].message.content   
 
             selected_meta = results["metadatas"][0][0]
             for meta in results["metadatas"][0]:

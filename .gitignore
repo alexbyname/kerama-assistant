@@ -5,3 +5,4 @@ __pycache__/
 *.pyc
 practice_lists.py
 erp_mock.db
+calc_history.json
