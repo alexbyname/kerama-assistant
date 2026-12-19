@@ -1,0 +1,38 @@
+[
+  {
+    "article": "SG150000N",
+    "title": "Керамогранит Монте Тиберио белый обрезной 60x60",
+    "collection": "Неаполитанская коллекция",
+    "size": "60x60",
+    "box_area": 1.44,
+    "price_per_sqm": 2150.0,
+    "url": "https://kerama-marazzi.com"
+  },
+  {
+    "article": "DD200500R",
+    "title": "Керамогранит Про Вуд светло-бежевый обрезной 20x80",
+    "collection": "Итальянская коллекция",
+    "size": "20x80",
+    "box_area": 1.12,
+    "price_per_sqm": 2490.0,
+    "url": "https://kerama-marazzi.com"
+  },
+  {
+    "article": "11056",
+    "title": "Плитка настенная Аккорд белый глянцевый 20x30",
+    "collection": "Британская коллекция",
+    "size": "20x30",
+    "box_area": 1.50,
+    "price_per_sqm": 1390.0,
+    "url": "https://kerama-marazzi.com"
+  },
+  {
+    "article": "SG211600R",
+    "title": "Керамогранит Фрегат бежевый обрезной 20x119.5",
+    "collection": "Венецианская коллекция",
+    "size": "20x119.5",
+    "box_area": 1.434,
+    "price_per_sqm": 2890.0,
+    "url": "https://kerama-marazzi.com"
+  }
+]
