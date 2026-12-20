@@ -16,3 +16,4 @@ practice_bot.py
 bot.log
 practice_json.py
 black_sinks.json
+bot_data.db

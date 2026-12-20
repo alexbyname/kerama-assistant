@@ -12,6 +12,7 @@ import chromadb
 from openai import OpenAI
 from chromadb.utils import embedding_functions
 import logging
+from database import init_db, save_calculation, get_user_calculations
 
 logging.basicConfig(
     level=logging.INFO,
@@ -68,6 +69,19 @@ async def cmd_cancel(message: types.Message, state: FSMContext):
     await state.clear()
     await message.answer("Действие отменено. Чем я могу помочь?")
 
+@dp.message(Command("history"))
+async def cmd_history(message: types.Message):
+    rows = get_user_calculations(message.from_user.id)
+    if not rows:
+        await message.answer("У вас пока нет сохранённых расчётов")
+        return
+    lines = ["📋 Ваши последние расчёты:"]
+    for row in rows:
+        price_str = f" — {row[6]} руб." if row[6] else ""
+        lines.append(f"• {row[3]} | {row[4]} м² → {row[5]} кор.{price_str} ({row[7]})")
+
+    await message.answer("\n".join(lines))
+
 # Шаг 1: Принимаем артикул и ищем плитку в каталоге
 @dp.message(CalcForm.waiting_for_article)
 async def process_article(message: types.Message, state: FSMContext):
@@ -107,6 +121,14 @@ async def process_area(message: types.Message, state: FSMContext):
     data = await state.get_data()
     tile = data["tile"]
     order = calculate_order(area=area, box_area=tile["box_area"], price_per_sqm=tile.get("price_per_sqm"))
+    save_calculation(
+        message.from_user.id,
+        message.from_user.full_name, 
+        tile["article"],
+        area,  
+        order["boxes"],
+        order["total_price"]
+    )
 
     price_line = f"\n• Итоговая стоимость: {order['total_price']} руб." if order.get("total_price") else ""
     await message.answer(
@@ -208,12 +230,14 @@ async def handle_text(message: types.Message):
 
 # Главная функция запуска бота
 async def main():
+    init_db()
     print("Бот запущен и ждёт сообщений в Telegram...")
 
     await bot.set_my_commands([
     BotCommand(command="start", description="Запустить бота"),
     BotCommand(command="calc", description="Калькулятор расчёта плитки"),
     BotCommand(command="cancel", description="Отменить текущее действие"),
+    BotCommand(command="history", description="Показать последние расчёты")
     ])
     
     await dp.start_polling(bot)
